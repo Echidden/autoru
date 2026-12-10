@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Old but Gold: Iuliia Mironova</title>
+  <title>Old but Gold — Неоновый гараж</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -35,6 +35,24 @@
       <feComposite in="rg" in2="bo" operator="arithmetic" k1="0" k2="1" k3="1" k4="0"/>
     </filter>
   </svg>
+
+  <!-- Фильтр глитча голограмм (отдельный от фильтра сцены) -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <filter id="holo-glitch" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+      <feTurbulence id="holo-noise" type="fractalNoise" baseFrequency="0 0.05" numOctaves="1" seed="1" result="noise"/>
+      <feColorMatrix in="noise" type="matrix"
+        values="1 0 0 0 0  0 0 0 0 0.5  0 0 0 0 0  0 0 0 0 1" result="map"/>
+      <feDisplacementMap id="holo-shift" in="SourceGraphic" in2="map" scale="0"
+        xChannelSelector="R" yChannelSelector="G" result="shifted"/>
+      <feColorMatrix in="shifted" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="r"/>
+      <feColorMatrix in="shifted" type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0" result="g"/>
+      <feColorMatrix in="shifted" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" result="b"/>
+      <feOffset id="holo-r" in="r" dx="0" dy="0" result="ro"/>
+      <feOffset id="holo-b" in="b" dx="0" dy="0" result="bo"/>
+      <feComposite in="ro" in2="g"  operator="arithmetic" k1="0" k2="1" k3="1" k4="0" result="rg"/>
+      <feComposite in="rg" in2="bo" operator="arithmetic" k1="0" k2="1" k3="1" k4="0"/>
+    </filter>
+  </svg>
   <main class="scene" id="scene" aria-label="Неоновый гараж">
     <!-- Порядок = порядок наложения: снизу вверх.
          data-depth: доля максимального смещения (1 = самый подвижный слой) -->
@@ -56,15 +74,26 @@
     <!-- Роботы: один слой с тем же depth, что у машины. Внутри у каждого два состояния
          (0 — спокойное, 1 — при наведении) и зона наведения (координаты в пикселях слоя 2040×1148) -->
     <div class="layer robot-layer" data-depth="0.25" data-zoom="1">
-      <div class="robot robot-left">
+      <div class="robot robot-left" data-holo="holo-left">
         <div class="robot-hit" style="left: 325px; top: 315px; width: 225px; height: 235px;"></div>
         <img class="state0" src="img/robot_left0.png" alt="" draggable="false">
         <img class="state1" src="img/robot_left1.png" alt="" draggable="false">
       </div>
-      <div class="robot robot-right">
+      <div class="robot robot-right" data-holo="holo-right">
         <div class="robot-hit" style="left: 1255px; top: 410px; width: 240px; height: 240px;"></div>
         <img class="state0" src="img/robot_right0.png" alt="" draggable="false">
         <img class="state1" src="img/robot_right1.png" alt="" draggable="false">
+      </div>
+    </div>
+
+    <!-- Голограммы: отдельный слой с mix-blend-mode: screen (он смешивается со всей сценой).
+         Покачиваются синхронно с роботами (те же параметры анимации). Показываются по наведению на робота. -->
+    <div class="layer holo-layer" data-depth="0.25" data-zoom="1">
+      <div class="holo-wrap holo-left" id="holo-left">
+        <img class="holo" src="img/left_holo.png" alt="" draggable="false">
+      </div>
+      <div class="holo-wrap holo-right" id="holo-right">
+        <img class="holo" src="img/right_holo.png" alt="" draggable="false">
       </div>
     </div>
 

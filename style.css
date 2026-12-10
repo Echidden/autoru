@@ -64,7 +64,8 @@ html, body {
 }
 
 /* ---- Роботы -------------------------------------------------------------- */
-.robot {
+.robot,
+.holo-wrap {
   position: absolute;
   left: 0;
   top: 0;
@@ -80,8 +81,8 @@ html, body {
 }
 
 /* Центр покачивания (для лёгкого наклона), в пикселях слоя */
-.robot-left  { transform-origin: 437px 430px; }
-.robot-right { transform-origin: 1377px 530px; animation-duration: 2.6s, 3.6s; animation-delay: -1.1s, -2.3s; }
+.robot-left,  .holo-left  { transform-origin: 437px 430px; --apex: 420px 335px; }   /* --apex: купол-проектор */
+.robot-right, .holo-right { transform-origin: 1377px 530px; --apex: 1362px 435px; animation-duration: 2.6s, 3.6s; animation-delay: -1.1s, -2.3s; }
 
 @keyframes bob-y {
   from { translate: 0 -8px; }
@@ -93,7 +94,8 @@ html, body {
   to   { rotate: 0.5deg; }
 }
 
-.robot img {
+.robot img,
+.holo-wrap img {
   position: absolute;
   left: 0;
   top: 0;
@@ -117,7 +119,7 @@ html, body {
 .robot-hit:hover ~ .state0 { opacity: 0; }
 
 @media (prefers-reduced-motion: reduce) {
-  .robot { animation: none; }
+  .robot, .holo-wrap { animation: none; }
   .robot img { transition: none; }
 }
 
@@ -131,7 +133,7 @@ html, body {
   --rl-dip2: 0.6;                       /* глубина второго (слабого) подёргивания */
   mix-blend-mode: screen;
   opacity: var(--rl-rest);
-  animation: neon-buzz 0.25s linear infinite;   /* период цикла: меньше — чаще */
+  animation: neon-buzz 0.5s linear infinite;   /* период цикла: меньше — чаще */
 }
 
 /* Цикл по 0.5 с без пауз: «тик — тик-поменьше», ровно и постоянно */
@@ -140,10 +142,55 @@ html, body {
   33%       { opacity: var(--rl-dip1); }
   40%       { opacity: var(--rl-rest); }
   62%       { opacity: var(--rl-rest); }
-  33%       { opacity: var(--rl-dip2); }
+  66%       { opacity: var(--rl-dip2); }
   72%, 100% { opacity: var(--rl-rest); }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .redlight { animation: none; }
+}
+
+/* ---- Голограммы ---------------------------------------------------------- */
+.holo-layer { mix-blend-mode: screen; }   /* смешивается со сценой, как в PSD */
+
+.holo-wrap .holo {
+  --holo-brightness: 1.1;               /* общая яркость голограммы */
+  opacity: 0;
+  clip-path: circle(0px at var(--apex));
+  filter: brightness(var(--holo-brightness));
+  transition: none;
+}
+
+/* Во время включения JS добавляет .glitching → строки едут, каналы расходятся */
+.holo-wrap .holo.glitching {
+  filter: url(#holo-glitch) brightness(var(--holo-brightness));
+}
+
+/* Наведение на робота (JS добавляет .on): проекция раскрывается от купола,
+   с подёргиваниями, потом живёт с лёгким дрожанием. Курсор ушёл → гаснет сразу. */
+.holo-wrap.on .holo {
+  animation:
+    holo-in   0.45s ease-out forwards,
+    holo-idle 2.6s ease-in-out 0.45s infinite;
+}
+
+@keyframes holo-in {
+  0%   { opacity: 0;    clip-path: circle(0px    at var(--apex)); translate: 0 0; }
+  15%  { opacity: 0.9;  clip-path: circle(140px  at var(--apex)); translate: 6px 0; }
+  30%  { opacity: 0.3;  clip-path: circle(260px  at var(--apex)); translate: -5px 0; }
+  45%  { opacity: 1;    clip-path: circle(480px  at var(--apex)); translate: 3px 0; }
+  65%  { opacity: 0.55; clip-path: circle(760px  at var(--apex)); translate: -2px 0; }
+  100% { opacity: 1;    clip-path: circle(1100px at var(--apex)); translate: 0 0; }
+}
+
+@keyframes holo-idle {
+  0%, 100% { opacity: 1; }
+  38%      { opacity: 0.92; }
+  46%      { opacity: 1; }
+  72%      { opacity: 0.86; }
+  78%      { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .holo-wrap.on .holo { animation: none; opacity: 1; clip-path: none; }
 }

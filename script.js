@@ -29,6 +29,12 @@
   const GLITCH_LINE_FREQ = [0.01, 0.12];  // толщина полос: больше число — тоньше строки
   const GLITCH_RGB = [2, 9];              // расхождение каналов в px (мин, макс); [0, 0] — выключить
 
+  // Глитч при включении голограммы
+  const HOLO_FRAMES = [4, 6];             // сколько подёргиваний
+  const HOLO_FRAME_MS = [40, 70];         // длительность подёргивания
+  const HOLO_SHIFT = [10, 28];            // сдвиг строк, px
+  const HOLO_RGB = [2, 7];                // расхождение каналов, px
+
   // Мерцание ламп
   const LAMP_REST = 0.6;              // «спокойная» яркость слоя ламп (0 — только вспышки, без приглушения)
   const LAMP_IDLE_MS = [1200, 6000];  // пауза между сериями подёргиваний (мин, макс)
@@ -216,6 +222,51 @@
   }
 
   if (!reduceMotion && glitchNoise && glitchShift) setTimeout(glitchBurst, rand(GLITCH_IDLE_MS));
+
+  // ---- Голограммы: глитч при включении -------------------------------------
+  const hn = id => document.getElementById(id);
+  const holoNoise = hn('holo-noise'), holoShift = hn('holo-shift');
+  const holoR = hn('holo-r'), holoB = hn('holo-b');
+  let holoToken = 0;
+
+  function holoReset(holo) {
+    holoToken++;                                  // отменяет текущий глитч
+    holo.classList.remove('glitching');
+    holoShift.setAttribute('scale', 0);
+    holoR.setAttribute('dx', 0); holoB.setAttribute('dx', 0);
+  }
+
+  function holoGlitch(holo) {
+    if (reduceMotion || !holoNoise) return;
+    holoReset(holo);
+    const my = holoToken;
+    const frames = randInt(HOLO_FRAMES);
+    let i = 0;
+    holo.classList.add('glitching');
+    (function frame() {
+      if (my !== holoToken) return;
+      if (i++ < frames) {
+        const px = rand(HOLO_RGB);
+        holoNoise.setAttribute('baseFrequency', `0 ${rand(GLITCH_LINE_FREQ).toFixed(3)}`);
+        holoNoise.setAttribute('seed', randInt([1, 999]));
+        holoShift.setAttribute('scale', rand(HOLO_SHIFT).toFixed(1));
+        holoR.setAttribute('dx', px.toFixed(1));
+        holoB.setAttribute('dx', (-px).toFixed(1));
+        setTimeout(frame, rand(HOLO_FRAME_MS));
+      } else {
+        holoReset(holo);
+      }
+    })();
+  }
+
+  document.querySelectorAll('.robot').forEach(robot => {
+    const hit = robot.querySelector('.robot-hit');
+    const wrap = document.getElementById(robot.dataset.holo);
+    const holo = wrap && wrap.querySelector('.holo');
+    if (!hit || !holo) return;
+    hit.addEventListener('pointerenter', () => { wrap.classList.add('on'); holoGlitch(holo); });
+    hit.addEventListener('pointerleave', () => { wrap.classList.remove('on'); holoReset(holo); });
+  });
 
   // Страховка от скролла колесом/тачем
   window.addEventListener('wheel', e => e.preventDefault(), { passive: false });
