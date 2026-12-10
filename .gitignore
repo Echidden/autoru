@@ -1,0 +1,19 @@
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+# macOS folders
+.Spotlight-V100/
+.Trashes/
+.fseventsd/
+.DocumentRevisions-V100/
+
+# Temporary files
+*.tmp
+*.temp
+*.swp
+*.swo
+*~

@@ -1,0 +1,149 @@
+/* Блокируем скролл и любые жесты прокрутки */
+html, body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+  background: #05030a;
+}
+
+.scene {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  cursor: crosshair; /* можно убрать/заменить */
+}
+
+/* Размер слоя = натуральный размер картинки (2040x1148).
+   Центр слоя совмещён с центром экрана через отрицательные margin
+   (так наклон и зум идут строго вокруг центра).
+   Смещение, масштаб и наклон выставляет script.js через transform. */
+.layer {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 2040px;
+  height: 1148px;
+  margin-left: -1020px;  /* -2040 / 2 */
+  margin-top: -574px;    /* -1148 / 2 */
+  max-width: none;
+  transform: none;
+  transform-origin: 50% 50%;
+  will-change: transform;
+  backface-visibility: hidden;
+  user-select: none;
+  -webkit-user-drag: none;
+  pointer-events: none;
+}
+
+/* ---- Фары ---------------------------------------------------------------- */
+.lights {
+  opacity: 0;               /* в покое свечение скрыто, показывается анимацией */
+  mix-blend-mode: screen;   /* добавляет яркости поверх машины; убери, если картинка уже «готовая» */
+}
+
+.hit-layer { background: none; }
+
+.hit {
+  position: absolute;
+  pointer-events: auto;     /* единственные интерактивные элементы сцены */
+  cursor: pointer;
+}
+
+/* Отладка: открой страницу с ?debug в адресе, чтобы увидеть зоны */
+.debug .hit {
+  outline: 2px solid rgba(255, 60, 60, 0.9);
+  background: rgba(255, 60, 60, 0.15);
+}
+
+/* ---- Мерцание ламп ------------------------------------------------------- */
+.lamp {
+  opacity: 0.6;             /* стартовое значение; дальше им управляет script.js */
+  mix-blend-mode: screen;   /* свечение добавляется к интерьеру */
+  transition: opacity 50ms linear;
+}
+
+/* ---- Роботы -------------------------------------------------------------- */
+.robot {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 2040px;
+  height: 1148px;
+  pointer-events: none;                 /* интерактивна только .robot-hit */
+  /* Два независимых плавных колебания (отдельные свойства translate и rotate):
+     1) вертикальное, 2) лёгкий наклон — с разными периодами, поэтому не совпадают по фазе */
+  animation:
+    bob-y    2.2s ease-in-out infinite alternate,
+    bob-tilt 3.1s ease-in-out infinite alternate;
+  will-change: translate, rotate;
+}
+
+/* Центр покачивания (для лёгкого наклона), в пикселях слоя */
+.robot-left  { transform-origin: 437px 430px; }
+.robot-right { transform-origin: 1377px 530px; animation-duration: 2.6s, 3.6s; animation-delay: -1.1s, -2.3s; }
+
+@keyframes bob-y {
+  from { translate: 0 -8px; }
+  to   { translate: 0 8px; }
+}
+
+@keyframes bob-tilt {
+  from { rotate: -0.5deg; }
+  to   { rotate: 0.5deg; }
+}
+
+.robot img {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 2040px;
+  height: 1148px;
+  max-width: none;
+  pointer-events: none;
+  transition: opacity 0.22s ease;
+}
+
+.robot .state1 { opacity: 0; }
+
+.robot-hit {
+  position: absolute;
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+/* Наведение: зона стоит перед картинками в DOM, поэтому работает селектор ~ */
+.robot-hit:hover ~ .state1 { opacity: 1; }
+.robot-hit:hover ~ .state0 { opacity: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .robot { animation: none; }
+  .robot img { transition: none; }
+}
+
+/* ---- Сбой сигнала -------------------------------------------------------- */
+.scene.glitch { filter: url(#glitch); }
+
+/* ---- Неоновая молния (частое ритмичное мерцание, «избыток напряжения») ---- */
+.redlight {
+  --rl-rest: 0.95;                      /* яркость между подёргиваниями */
+  --rl-dip1: 0.35;                      /* глубина первого (сильного) подёргивания */
+  --rl-dip2: 0.6;                       /* глубина второго (слабого) подёргивания */
+  mix-blend-mode: screen;
+  opacity: var(--rl-rest);
+  animation: neon-buzz 0.25s linear infinite;   /* период цикла: меньше — чаще */
+}
+
+/* Цикл по 0.5 с без пауз: «тик — тик-поменьше», ровно и постоянно */
+@keyframes neon-buzz {
+  0%, 28%   { opacity: var(--rl-rest); }
+  33%       { opacity: var(--rl-dip1); }
+  40%       { opacity: var(--rl-rest); }
+  62%       { opacity: var(--rl-rest); }
+  33%       { opacity: var(--rl-dip2); }
+  72%, 100% { opacity: var(--rl-rest); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .redlight { animation: none; }
+}
