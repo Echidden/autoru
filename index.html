@@ -4,6 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Old but Gold: Iuliia Mironova</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;700&display=swap">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -75,7 +78,7 @@
          (0 — спокойное, 1 — при наведении) и зона наведения (координаты в пикселях слоя 2040×1148) -->
     <div class="layer robot-layer" data-depth="0.25" data-zoom="1">
       <div class="robot robot-left" data-holo="holo-left">
-        <div class="robot-hit" style="left: 325px; top: 315px; width: 225px; height: 235px;"></div>
+        <div class="robot-hit" id="open-resume" role="button" tabindex="0" aria-label="Открыть резюме" style="left: 325px; top: 315px; width: 225px; height: 235px;"></div>
         <img class="state0" src="img/robot_left0.png" alt="" draggable="false">
         <img class="state1" src="img/robot_left1.png" alt="" draggable="false">
       </div>
@@ -104,6 +107,77 @@
       <div class="hit" style="left: 1465px; top: 695px; width: 150px; height: 80px;"></div>
     </div>
   </main>
+
+  <!-- Терминальное окно с резюме. Открывается кликом на левого робота -->
+  <div class="term" id="term" hidden>
+    <section class="win" id="win" role="dialog" aria-modal="true" aria-labelledby="win-title" tabindex="-1">
+      <h2 class="win-title" id="win-title">DRIVER PROFILE</h2>
+      <button class="win-close" id="win-close" type="button" aria-label="Закрыть">[X]</button>
+
+      <div class="win-body" id="win-body">
+
+        <!-- Экран 1 -->
+        <div class="screen active" data-title="DRIVER PROFILE">
+          <p class="sub">Краткое резюме</p>
+          <p>Мультидисциплинарный дизайнер с навыком работы под ключ. Работала в компаниях разного масштаба и профиля, с очень разными по масштабу и назначению проектами. Технические требования на офсетную, шелкотрафаретную печать по бумаге, для шелкотрафарета – по ткани, пластику, металлу и др. – просто помню. :) То же верно для деколи, лазерной резки или гравировки и пр. Умею готовить сложные макеты под жаккард.</p>
+          <p>Умею вести переговоры со сложными заказчиками или подрядчиками. Знаю, что такое бюджетирование и цели бизнеса. Не использую мелкий кегль в презентациях для экрана, если предполагается, что текст будут читать, конечно. :)</p>
+          <p>Сама тоже умею читать и проверяю логику и связность текстов и цифр в отчетах (хоть это и не задача дизайнера, но в правках они всегда возвращаются, так что экономлю свое и чужое время).</p>
+          <a class="btn" href="files/Mironova CV.pdf" target="_blank" rel="noopener">Полное резюме</a>
+        </div>
+
+        <!-- Экран 2 -->
+        <div class="screen" data-title="MILEAGE HISTORY">
+          <p class="sub">Общий стаж и сферы</p>
+          <div class="stat">
+            <span class="k">Общий стаж работы</span>
+            <span class="v">28 лет</span>
+          </div>
+          <div class="stat">
+            <span class="k">Сферы</span>
+            <ul class="v list">
+              <li>коммуникационный дизайн</li>
+              <li>дизайн цифровых сервисов</li>
+              <li>оформление мероприятий</li>
+              <li>дизайн промо-стендов</li>
+              <li>дизайн мерча и сувениров</li>
+              <li>дизайн коллекций одежды</li>
+              <li>брендинг и упаковка</li>
+              <li>дизайн периодических изданий</li>
+              <li>дизайн многостраничных изданий</li>
+              <li>дизайн презентационных материалов</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Экран 3 -->
+        <div class="screen" data-title="KEY CLIENTS">
+          <p class="sub">Ключевые работодатели и клиенты</p>
+          <p class="clients">ИД «Афиша Индастриз», Институт «Стрелка»,
+            КА «ИМА-Пресс», «Независимая газета», «АиФ»,
+            РГХПУ им. С.Г. Строганова, «Сувенир-Дизайн»,
+            The Prime Russian Magazine, фонд «Выход», Депздрав г. Москвы,
+            «Сколково», «Росатом», «Атомредметзолото»,
+            «Техснабэкспорт», «Россети», «Алроса», «Норникель»,
+           «Москапстрой», и др.</p>
+        </div>
+
+        <!-- Экран 4 -->
+        <div class="screen" data-title="BONUS">
+          <p class="sub">Дополнительные компетенции</p>
+          <p>Свободный английский и личный автомобиль.</p>
+          <p>Программирую на Python (ML и анализ данных), умею договариваться о результате с генеративными моделями. Успешно прошла курс ИИ-тренера от Яндекса. Официальный ментор КЧ «Ключ», Verified Expert Mentor на ADPList.org, методолог и преподаватель высшей категории.</p>
+        </div>
+
+      </div>
+
+      <footer class="win-bar">
+        <button type="button" id="win-prev">&lt; НАЗАД</button>
+        <button type="button" id="win-next">ДАЛЕЕ &gt;</button>
+        <span class="pager" id="win-pager">01 / 04</span>
+        <span class="hint" id="win-hint">Press any key to continue</span>
+      </footer>
+    </section>
+  </div>
 
   <script src="script.js"></script>
 </body>

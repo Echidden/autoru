@@ -268,9 +268,114 @@
     hit.addEventListener('pointerleave', () => { wrap.classList.remove('on'); holoReset(holo); });
   });
 
+  // ---- Типографика: неразрывные пробелы ------------------------------------
+  // Связывает «висячие» предлоги и союзы со следующим словом, число с единицей,
+  // сокращения и инициалы с именем, а тире с предыдущим словом.
+  function typograph(root) {
+    if (!root) return;
+    const NB = '\u00A0';
+    const SHORT = '[А-Яа-яЁёA-Za-z]{1,2}|для|над|под|при|без|про|через';   // 1–2 буквы + длинные предлоги
+    const rules = [
+      [new RegExp(`(?<=^|[\\s«(„"])(${SHORT})\\s+`, 'gi'), `$1${NB}`],  // «в доме» → «в␣доме»
+      [/(\d)\s+(лет|года?|г\.|мес\.?|px|%)/gi, `$1${NB}$2`],            // «28 лет»
+      [/(?<=^|[\s«(„"])(г\.|им\.|ул\.|д\.|т\.е\.|т\.д\.|т\.п\.)\s+/g, `$1${NB}`],      // «г. Москвы», «им. Строганова»
+      [/([А-ЯЁ]\.\s?[А-ЯЁ]\.)\s+(?=[А-ЯЁ])/g, `$1${NB}`],                  // «С.Г. Строганова»
+      [/\s+([–—])(?=\s)/g, `${NB}$1`],                                      // « – » → «␣–»
+    ];
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    const nodes = [];
+    while (walker.nextNode()) {
+      const n = walker.currentNode;
+      if (!/^(SCRIPT|STYLE|TEXTAREA)$/.test(n.parentNode.nodeName)) nodes.push(n);
+    }
+    for (const n of nodes) {
+      let t = n.nodeValue;
+      for (const [re, rep] of rules) t = t.replace(re, rep);
+      if (t !== n.nodeValue) n.nodeValue = t;
+    }
+  }
+
+  // ---- Терминальное окно с резюме ------------------------------------------
+  const term = document.getElementById('term');
+  const win = document.getElementById('win');
+  const winBody = document.getElementById('win-body');
+  const winTitle = document.getElementById('win-title');
+  const winPager = document.getElementById('win-pager');
+  const winHint = document.getElementById('win-hint');
+  const prevBtn = document.getElementById('win-prev');
+  const nextBtn = document.getElementById('win-next');
+  const closeBtn = document.getElementById('win-close');
+  const openTrigger = document.getElementById('open-resume');
+  const screens = [...document.querySelectorAll('.screen')];
+  let cur = 0;
+
+  function showScreen(n, withGlitch = true) {
+    cur = Math.max(0, Math.min(screens.length - 1, n));
+    screens.forEach((el, i) => el.classList.toggle('active', i === cur));
+    winTitle.textContent = screens[cur].dataset.title;
+    const pad = v => String(v).padStart(2, '0');
+    winPager.textContent = `${pad(cur + 1)} / ${pad(screens.length)}`;
+    prevBtn.disabled = cur === 0;
+    nextBtn.disabled = cur === screens.length - 1;
+    winHint.textContent = cur === screens.length - 1 ? 'Press ESC to exit' : 'Press any key to continue';
+    winBody.scrollTop = 0;
+    if (withGlitch) holoGlitch(win);
+  }
+
+  function openTerm() {
+    // гасим голограммы: курсор теперь над окном
+    document.querySelectorAll('.holo-wrap.on').forEach(w => {
+      w.classList.remove('on');
+      holoReset(w.querySelector('.holo'));
+    });
+    term.hidden = false;
+    term.classList.remove('open');
+    void term.offsetWidth;                // перезапуск анимации включения
+    term.classList.add('open');
+    showScreen(0, false);
+    holoGlitch(win);
+    win.focus({ preventScroll: true });
+  }
+
+  function closeTerm() {
+    term.hidden = true;
+    holoReset(win);
+    if (openTrigger) openTrigger.focus({ preventScroll: true });
+  }
+
+  if (term && openTrigger) {
+    openTrigger.addEventListener('click', openTerm);
+    openTrigger.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openTerm(); }
+    });
+    closeBtn.addEventListener('click', closeTerm);
+    prevBtn.addEventListener('click', () => showScreen(cur - 1));
+    nextBtn.addEventListener('click', () => showScreen(cur + 1));
+    term.addEventListener('click', e => { if (e.target === term) closeTerm(); });  // клик мимо окна
+
+    document.addEventListener('keydown', e => {
+      if (term.hidden) return;
+      if (e.key === 'Escape') { closeTerm(); return; }
+      if (e.key === 'ArrowRight') { e.preventDefault(); showScreen(cur + 1); return; }
+      if (e.key === 'ArrowLeft')  { e.preventDefault(); showScreen(cur - 1); return; }
+      if (['Shift', 'Control', 'Alt', 'Meta', 'Tab', 'CapsLock'].includes(e.key)) return;
+      // Enter/Space на кнопке или ссылке — это нажатие кнопки, а не «любая клавиша»
+      if ((e.key === 'Enter' || e.key === ' ') && e.target.closest && e.target.closest('a,button')) return;
+      if (cur < screens.length - 1) { e.preventDefault(); showScreen(cur + 1); }   // press any key to continue
+    });
+  }
+
+  typograph(document.getElementById('term'));
+
   // Страховка от скролла колесом/тачем
-  window.addEventListener('wheel', e => e.preventDefault(), { passive: false });
-  window.addEventListener('touchmove', e => e.preventDefault(), { passive: false });
+  window.addEventListener('wheel', e => {
+    if (e.target.closest && e.target.closest('.term')) return;   // внутри окна скролл разрешён
+    e.preventDefault();
+  }, { passive: false });
+  window.addEventListener('touchmove', e => {
+    if (e.target.closest && e.target.closest('.term')) return;
+    e.preventDefault();
+  }, { passive: false });
 
   resize();
 })();

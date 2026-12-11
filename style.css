@@ -194,3 +194,168 @@ html, body {
 @media (prefers-reduced-motion: reduce) {
   .holo-wrap.on .holo { animation: none; opacity: 1; clip-path: none; }
 }
+
+/* ---- Терминальное окно ---------------------------------------------------- */
+/* Шрифт заголовков. Положи файл в fonts/ и поправь имя/путь, если у тебя другие */
+@font-face {
+  font-family: 'Ac437 IBM VGA 8x16';
+  src: url('fonts/Web437_IBM_VGA_9x16.woff') format('woff'),
+       url('fonts/Ac437_IBM_VGA_8x16.ttf') format('truetype');
+  font-display: swap;
+}
+
+.term {
+  --cyan: #36e6ff;
+  --amber: #ffd24a;
+  --green: #5dff8a;
+  --panel: rgba(5, 10, 26, 0.92);
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(2, 4, 12, 0.4);       /* лёгкое затемнение, сцена остаётся видна */
+  font-size: clamp(14px, 0.9375vw, 20px); /* 18px на fullHD, дальше всё в em */
+}
+.term[hidden] { display: none; }
+
+.win {
+  position: relative;
+  box-sizing: border-box;
+  width: min(51em, 94vw);
+  background: var(--panel);
+  color: var(--cyan);
+  border: 3px double var(--cyan);
+  font-family: 'IBM Plex Mono', ui-monospace, 'Courier New', monospace;
+  line-height: 1.5;
+  text-shadow: 0 0 6px rgba(54, 230, 255, 0.45);
+  box-shadow: 0 0 0 1px rgba(54, 230, 255, 0.25),
+              0 0 40px rgba(54, 230, 255, 0.25),
+              0 0 140px rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(3px);
+}
+.win:focus { outline: none; }
+
+/* Полосы развёртки поверх окна */
+.win::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(to bottom, rgba(0,0,0,0.18) 0 1px, transparent 1px 3px);
+}
+
+/* Заголовок «врезан» в верхнюю рамку */
+.win-title,
+.win-close {
+  position: absolute;
+  top: -0.75em;
+  margin: 0;
+  padding: 0 0.7em;
+  background: #050a1a;
+  font: 16px/1 'Ac437 IBM VGA 8x16', 'IBM Plex Mono', monospace;  /* 16px / 32px — чёткие пиксели */
+  text-shadow: none;
+  z-index: 2;
+}
+.win-title { left: 1.6em; color: var(--amber); text-shadow: 0 0 8px rgba(255, 210, 74, 0.5); }
+.win-close { right: 1.4em; border: 0; color: var(--cyan); cursor: pointer; }
+.win-close:hover { color: var(--amber); }
+
+.win-body {
+  box-sizing: border-box;
+  max-height: calc(88vh - 5em);
+  overflow-y: auto;
+  scrollbar-width: none;
+  padding: 2.1em 2.3em 0.4em;
+}
+.win-body::-webkit-scrollbar { display: none; }
+
+.screen { display: none; }
+.screen.active { display: block; animation: screen-in 0.28s steps(4); }
+@keyframes screen-in {
+  0%   { opacity: 0.1; transform: translateX(-6px); }
+  50%  { opacity: 0.8; transform: translateX(4px); }
+  100% { opacity: 1;   transform: none; }
+}
+
+.win p { margin: 0 0 1em; text-wrap: pretty; }   /* без коротких «сирот» в последней строке */
+.win .sub { color: rgba(54, 230, 255, 0.7); margin-bottom: 1.3em; }
+
+/* Экран «стаж и сферы»: подпись слева, значение справа */
+.stat { display: grid; grid-template-columns: 13em 1fr; gap: 0.5em 1.5em; margin-bottom: 1em; }
+.stat .k { color: rgba(54, 230, 255, 0.7); }
+.stat .big { font-size: 2em; font-weight: 700; line-height: 1.1; }
+.list { margin: 0; padding: 0; list-style: none; }
+.list li::before { content: '> '; color: var(--amber); }
+
+.clients { line-height: 1.7; }
+
+/* Кнопка «Полное резюме» */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 1.1em;
+  margin: 0.3em 0 0.6em;
+  padding: 0.45em 1em;
+  background: var(--cyan);
+  color: #02131a;
+  font-weight: 500;
+  text-decoration: none;
+  text-shadow: none;
+}
+.btn::after {
+  content: '';
+  border-left: 0.5em solid #02131a;
+  border-top: 0.35em solid transparent;
+  border-bottom: 0.35em solid transparent;
+}
+.btn:hover { background: var(--amber); }
+
+/* Нижняя панель */
+.win-bar {
+  display: flex;
+  align-items: center;
+  gap: 1em;
+  margin: 0 2.3em;
+  padding: 0.9em 0 1.2em;
+  border-top: 1px dashed rgba(54, 230, 255, 0.35);
+}
+.win-bar button {
+  background: none;
+  border: 1px solid var(--cyan);
+  color: var(--cyan);
+  font: inherit;
+  text-shadow: inherit;
+  padding: 0.2em 0.8em;
+  cursor: pointer;
+}
+.win-bar button:hover { background: var(--cyan); color: #02131a; text-shadow: none; }
+.win-bar button:disabled { display: none; }   /* «Назад» на 1-м экране и «Далее» на последнем убраны совсем */
+.pager { color: rgba(54, 230, 255, 0.7); }
+.hint {
+  margin-left: auto;
+  color: var(--green);
+  text-shadow: 0 0 6px rgba(93, 255, 138, 0.5);
+  font-size: 0.85em;
+}
+.hint::after { content: '_'; animation: blink 1s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+
+.win button:focus-visible, .win a:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+
+/* Включение: как у ЭЛТ — линия, раскрывающаяся в окно (глитч добавляет script.js) */
+.term.open .win { animation: crt-on 0.5s ease-out; }
+@keyframes crt-on {
+  0%   { opacity: 0; transform: scale(0.98, 0.02); }
+  30%  { opacity: 1; transform: scale(1, 0.02); }
+  70%  { transform: scale(1, 1.04); }
+  100% { transform: scale(1, 1); }
+}
+
+/* Глитч (фильтр общий с голограммами) */
+.win.glitching { filter: url(#holo-glitch); }
+
+@media (prefers-reduced-motion: reduce) {
+  .term.open .win, .screen.active { animation: none; }
+}
